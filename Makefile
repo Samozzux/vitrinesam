@@ -1,4 +1,3 @@
-# Entry points; the real work is in scripts/. IPA defaults to the first file in ipa/.
 IPA ?= $(firstword $(wildcard ipa/*.ipa))
 
 # What goes on the phone is the mod alone. FLEX is the inspector `make trees` reads the screens
@@ -32,4 +31,5 @@ session:  ## record clean trees screen by screen into trees/clean/, Enter per sn
 log:     ## stream the tweak's log lines from the phone
 	./scripts/dump-log.sh
 flags:    ## regenerate tweak/Sources/Shared/Flags/SGFlagList.m, Spotify's remote-config flags, from the IPA
+	@test -n "$(IPA)" || { echo 'no IPA in ipa/' >&2; exit 1; }
 	./scripts/extract-flags.py $(IPA)

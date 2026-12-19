@@ -146,6 +146,9 @@ static NSHashTable<UIView *> *s_trackedSliders = nil;
         return;
     }
     [s_trackedSliders addObject:slider];
+    // Off, there is nothing to look for: the switch's own change ran refreshAll, which took every container
+    // off, and turning it on again finds this slider in the table.
+    if (!SGFlag(SGKeySponsorBlockEnabled, NO)) return;
     [self updateSlider:slider animateHeightChange:NO];
 }
 
@@ -173,9 +176,8 @@ static BOOL isFiniteRect(CGRect r) {
 
 static BOOL isVisualElementView(UIView *view) {
     if (!view) return NO;
-    NSString *name = NSStringFromClass(view.class);
-    return [name isEqualToString:@"_UISlideriOSVisualElement"] ||
-           [name isEqualToString:@"_UISliderFluidVisualElement"];
+    return SGClassIs(view.class, @"_UISlideriOSVisualElement") ||
+           SGClassIs(view.class, @"_UISliderFluidVisualElement");
 }
 
 static BOOL isFluidSlider(UIView *visualElement) {
@@ -188,9 +190,8 @@ static BOOL isFluidSlider(UIView *visualElement) {
 
 static BOOL isThumbClass(Class cls) {
     if (!cls) return NO;
-    NSString *name = NSStringFromClass(cls);
-    return [name isEqualToString:@"_UISliderThumbView"] ||
-           [name isEqualToString:@"UISliderThumbView"];
+    return SGClassIs(cls, @"_UISliderThumbView") ||
+           SGClassIs(cls, @"UISliderThumbView");
 }
 
 static BOOL isThumbLayer(CALayer *layer) {
